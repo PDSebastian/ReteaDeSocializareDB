@@ -258,3 +258,38 @@ select *from totalPhotoComments;
 create view usersPostPhoto as
 select users.username , photos.imageUrl,photos.createdAt from users left join photos on users.id = photos.userID;
 select * from usersPostPhoto;
+# functii
+delimiter //
+create function getMostPopularPhoto(photoId int)
+returns int
+deterministic
+begin
+   declare popularPhoto int;
+    declare ctLikes int;
+    declare ctComments int;
+   select count(*) into ctLikes from likes where photoID=photoId;
+   select count(*)into ctComments from comments where photoID=photoId;
+   set popularPhoto=ctLikes+ctComments;
+    return popularPhoto;
+
+end;
+delimiter ;
+select getMostPopularPhoto(4) from photos;
+delimiter //
+create function getUserActivity(userId int)
+returns varchar(200)
+deterministic
+begin
+    declare ctPhoto int;
+    declare activity varchar(200);
+    select count(*) into ctPhoto from photos where userID=userId;
+    if(ctPhoto=0) then set activity='INACTIV';
+        elseif (ctPhoto>5) then set activity='ACTIV';
+    end if;
+    return activity;
+
+
+end //
+delimiter ;
+select getUserActivity(10);
+delimiter //
